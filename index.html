@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <title>Food Color Mixing — Pha Màu Thực Phẩm Làm Bánh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M13.5 3h5l.8 4.2h-6.6L13.5 3Z' fill='%231F1F1F'/%3E%3Crect x='11.5' y='7.2' width='9' height='2.8' rx='1.2' fill='%23444746'/%3E%3Cpath d='M11.5 10h9l2.2 3.4c.5.8.8 1.7.8 2.6v9.5A3.5 3.5 0 0 1 20 29h-8a3.5 3.5 0 0 1-3.5-3.5V16c0-.9.3-1.8.8-2.6L11.5 10Z' fill='%23FFFFFF' stroke='%231F1F1F' stroke-width='2'/%3E%3Cpath d='M16 15.2c2.1 2.8 3.2 4.6 3.2 6.1a3.2 3.2 0 1 1-6.4 0c0-1.5 1.1-3.3 3.2-6.1Z' fill='%233BA7E1'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- M3 Navigation Rail (Desktop/Tablet) -> Bottom Navigation Bar (Mobile) -->
+    <nav class="md-nav-rail" aria-label="Điều hướng chính">
+      <div class="rail-brand" title="Food Color Mixing">
+        <!-- Food Coloring Squeeze Bottle Logo (theme-adaptive) -->
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
+          <path d="M13.8 2.8h4.4l.9 4.4h-6.2l.9-4.4Z" style="fill:var(--logo-ink)"/>
+          <rect x="11.2" y="7.2" width="9.6" height="3" rx="1.3" style="fill:var(--logo-collar)"/>
+          <path d="M11.6 10.2h8.8l2.1 3.2c.6.9.9 1.9.9 3v8.8a3.8 3.8 0 0 1-3.8 3.8h-7.2a3.8 3.8 0 0 1-3.8-3.8v-8.8c0-1.1.3-2.1.9-3l2.1-3.2Z" style="fill:var(--logo-body); stroke:var(--logo-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M16 15c2.2 2.9 3.3 4.8 3.3 6.3a3.3 3.3 0 1 1-6.6 0c0-1.5 1.1-3.4 3.3-6.3Z" fill="#3AA8E2"/>
+          <ellipse cx="14.7" cy="20.4" rx="0.8" ry="1.4" transform="rotate(-18 14.7 20.4)" fill="#FFFFFF" opacity="0.72"/>
+        </svg>
+      </div>
+
+      <!-- M3 FAB: Quick Random Color -->
+      <button class="md-fab" id="btnRailFabRandom" title="Gợi ý màu bánh ngẫu nhiên" aria-label="Gợi ý màu bánh ngẫu nhiên">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      </button>
+
+      <div class="rail-destinations" role="tablist">
+        <button class="md-nav-item active" data-tab="hex-finder" role="tab" aria-selected="true">
+          <span class="md-nav-indicator">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+          </span>
+          <span class="md-nav-label">Gợi ý HEX</span>
+        </button>
+
+        <button class="md-nav-item" data-tab="free-mix" role="tab" aria-selected="false">
+          <span class="md-nav-indicator">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </span>
+          <span class="md-nav-label">Tự chọn pha</span>
+        </button>
+
+        <button class="md-nav-item" data-tab="saved-book" role="tab" aria-selected="false">
+          <span class="md-nav-indicator">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span class="md-badge zero" id="savedCountBadge">0</span>
+          </span>
+          <span class="md-nav-label">Sổ màu</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Scaffold -->
+    <div class="app-scaffold">
+      <!-- M3 Top App Bar -->
+      <header class="md-top-app-bar">
+        <div class="top-bar-inner">
+          <div class="top-bar-left">
+            <div class="mobile-brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                <path d="M13.8 2.8h4.4l.9 4.4h-6.2l.9-4.4Z" style="fill:var(--logo-ink)"/>
+                <rect x="11.2" y="7.2" width="9.6" height="3" rx="1.3" style="fill:var(--logo-collar)"/>
+                <path d="M11.6 10.2h8.8l2.1 3.2c.6.9.9 1.9.9 3v8.8a3.8 3.8 0 0 1-3.8 3.8h-7.2a3.8 3.8 0 0 1-3.8-3.8v-8.8c0-1.1.3-2.1.9-3l2.1-3.2Z" style="fill:var(--logo-body); stroke:var(--logo-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M16 15c2.2 2.9 3.3 4.8 3.3 6.3a3.3 3.3 0 1 1-6.6 0c0-1.5 1.1-3.4 3.3-6.3Z" fill="#3AA8E2"/>
+              </svg>
+            </div>
+            <div class="top-bar-titles">
+              <h1 class="md-title-large" id="topBarHeading">Food Color Mixing</h1>
+              <p class="top-bar-sub">Pha màu gel thực phẩm làm bánh — chuẩn bảng màu AmeriColor &amp; Wilton</p>
+            </div>
+          </div>
+
+          <!-- Top Bar Controls: Dark Mode Toggle + Sound Toggle + M3 Segmented Button -->
+          <div class="top-bar-actions">
+            <div style="display:inline-flex; gap:6px; align-items:center;">
+              <button class="sound-btn" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối (Dark Mode)" aria-label="Bật hoặc tắt chế độ tối" aria-pressed="false">
+                <svg id="iconThemeDark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg id="iconThemeLight" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </button>
+
+              <button class="sound-btn" id="btnSoundToggle" title="Bật / tắt âm thanh hiệu ứng" aria-label="Bật hoặc tắt âm thanh" aria-pressed="true">
+                <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="iconSoundOff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+              </button>
+            </div>
+
+            <div class="md-segmented" role="group" aria-label="Chọn nền kem">
+              <button class="md-segmented-btn active" data-base="white" title="Kem Whipping, Fondant, hoặc kem bơ đã khử vàng">
+                <span class="seg-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="base-swatch" style="background:#FDFCFA"></span>
+                <span>Kem trắng</span>
+              </button>
+              <button class="md-segmented-btn" data-base="buttercream" title="Kem bơ vàng nhạt tự nhiên">
+                <span class="seg-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="base-swatch" style="background:#F6E8C3"></span>
+                <span>Kem bơ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <!-- ==================================================================
+             TAB 1: HEX / COLOR PICKER -> RECOMMENDED FOOD COLORING RECIPE
+             ================================================================== -->
+        <section id="view-hex-finder" class="view-section active" aria-label="Gợi ý pha màu từ mã màu HEX">
+          <div class="workspace-grid">
+            <!-- Left Column: M3 Elevated Card with Realistic 3D Mixing Dish -->
+            <div class="md-card-elevated dish-stage">
+              <div class="card-head" style="width:100%; margin-bottom:10px;">
+                <div style="text-align:left;">
+                  <h2 class="md-title-medium">Đĩa pha màu 3D</h2>
+                  <p class="md-body-small">Bấm Khuấy trộn màu để xem hoạt ảnh trộn kem thực tế</p>
+                </div>
+                <span class="match-badge match-high" id="hexMatchBadge">Khớp 98%</span>
+              </div>
+
+              <!-- Split Target vs Mixed Comparison -->
+              <div class="compare-strip">
+                <div class="compare-half" id="compareTargetBox">
+                  <span class="compare-label">Màu bạn chọn</span>
+                  <span class="compare-hex" id="compareTargetHex">#C98A92</span>
+                </div>
+                <div class="compare-half" id="compareMixedBox">
+                  <span class="compare-label">Màu pha thực phẩm</span>
+                  <span class="compare-hex" id="compareMixedHex">#C78B93</span>
+                </div>
+              </div>
+
+              <div class="dish-canvas-box">
+                <canvas id="hexDishCanvas" width="288" height="288" aria-label="Đĩa sứ 3D mô phỏng chấm màu thực phẩm và khuấy trộn thực tế"></canvas>
+              </div>
+              <p class="dish-hint" id="hexDishHint">Các giọt màu gel 3D — bấm Khuấy trộn màu để đánh tan thành kem!</p>
+
+              <!-- 3D Surface Finish M3 Segmented Toggle -->
+              <div class="finish-row">
+                <span class="finish-label">Bề mặt 3D:</span>
+                <div class="md-segmented compact" role="group" aria-label="Chọn độ bóng bề mặt kem">
+                  <button class="md-segmented-btn active" data-finish="glossy">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Bóng mịn</span>
+                  </button>
+                  <button class="md-segmented-btn" data-finish="matte">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Kem lì</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dish Actions (Unified 40dp Pill Buttons) -->
+              <div class="btn-row" style="justify-content:center; margin-bottom:16px;">
+                <button class="md-btn md-btn-filled" id="btnHexSwirl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M22 2v6h-6"/></svg>
+                  <span>Khuấy trộn màu</span>
+                </button>
+                <button class="md-btn md-btn-outlined" id="btnHexShowDots">
+                  <span>Xem chấm 3D</span>
+                </button>
+              </div>
+
+              <!-- Creative Name + 3D Sphere + Light/Mid/Shadow Preview -->
+              <div class="color-identity">
+                <div class="color-id-top">
+                  <div class="swatch-3d-sphere" id="hexResultSwatch" title="Hình cầu 3D mô phỏng sáng - thân màu - vùng tối"></div>
+                  <div class="color-name-wrap">
+                    <div class="color-name-row">
+                      <input type="text" class="color-name-input" id="hexColorNameInput" value="Hồng Đất Vintage" aria-label="Tên màu vừa pha" />
+                      <button class="md-icon-btn" id="btnHexRerollName" title="Đổi tên thú vị khác">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>
+                      </button>
+                    </div>
+                    <div class="color-en-hex">
+                      <span class="color-en" id="hexColorEnName">Dusty Rose</span>
+                      <button class="hex-chip" id="btnHexCopyCode" title="Sao chép mã HEX">
+                        <span id="hexResultCode">#C78B93</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="shade-trio" id="hexShadeTrio">
+                  <div class="shade-trio-cell" id="hexToneHighlight">Ánh sáng</div>
+                  <div class="shade-trio-cell" id="hexToneMid">Thân màu</div>
+                  <div class="shade-trio-cell" id="hexToneShadow">Vùng tối</div>
+                </div>
+                <div class="personal-color-row" id="hexPersonalColor"></div>
+                <p class="color-vibe" id="hexColorVibe">Quốc dân làng bánh cưới — thanh lịch không lỗi mốt.</p>
+              </div>
+
+              <div class="btn-row" style="width:100%; margin-top:14px;">
+                <button class="md-btn md-btn-tonal" id="btnHexSave" style="flex:1;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                  <span>Lưu lại</span>
+                </button>
+                <button class="md-btn md-btn-outlined" id="btnHexToFreeMix" title="Chuyển các chấm màu này sang khay tự chỉnh">
+                  <span>Chỉnh giọt</span>
+                </button>
+                <button class="md-btn md-btn-outlined" id="btnHexReset" title="Pha lại">
+                  <span>Pha lại</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column: Target Picker + Formula Breakdown + Baker Tips -->
+            <div class="stack">
+              <div class="md-card-outlined">
+                <div class="card-head">
+                  <div>
+                    <h2 class="md-title-medium">1. Chọn màu bạn muốn pha</h2>
+                    <p class="md-body-small">Nhập mã HEX từ ảnh mẫu hoặc kéo chọn trực tiếp</p>
+                  </div>
+                  <button class="md-btn md-btn-text md-btn-sm" id="btnRandomTarget">Màu ngẫu nhiên</button>
+                </div>
+
+                <div class="hex-picker-bar">
+                  <label class="color-well-btn" title="Mở bảng chọn màu">
+                    <input type="color" id="nativeColorPicker" value="#C98A92" aria-label="Bảng chọn màu" />
+                  </label>
+
+                  <div class="md-outlined-field">
+                    <label for="hexTextInput">Mã màu HEX</label>
+                    <input type="text" class="mono-hex" id="hexTextInput" value="#C98A92" maxlength="7" placeholder="#C98A92" spellcheck="false" autocomplete="off" />
+                  </div>
+                </div>
+
+                <!-- HSL Continuous Sliders -->
+                <div class="hsl-sliders">
+                  <div class="slider-group">
+                    <label><span>Sắc độ (Hue)</span><span id="hueVal">352°</span></label>
+                    <input type="range" class="md-slider range-hue" id="sliderHue" min="0" max="360" value="352" />
+                  </div>
+                  <div class="slider-group">
+                    <label><span>Độ rực (Sat)</span><span id="satVal">37%</span></label>
+                    <input type="range" class="md-slider range-sat" id="sliderSat" min="0" max="100" value="37" />
+                  </div>
+                  <div class="slider-group">
+                    <label><span>Độ sáng (Light)</span><span id="lightVal">66%</span></label>
+                    <input type="range" class="md-slider range-light" id="sliderLight" min="10" max="96" value="66" />
+                  </div>
+                </div>
+
+                <!-- Palette Scope Filter Chips -->
+                <div class="scope-bar">
+                  <span style="font-size:12.5px; font-weight:600; color:var(--md-sys-color-on-surface-variant);">Gợi ý từ bộ màu:</span>
+                  <div class="scope-pills">
+                    <button class="md-chip selected" data-scope="basic12"><span class="chip-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>12 màu cơ bản</button>
+                    <button class="md-chip" data-scope="all24"><span class="chip-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Đủ 24 màu</button>
+                    <button class="md-chip" data-scope="owned" id="btnScopeOwned"><span class="chip-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Màu tôi có (<span id="ownedCountLabel">12</span>)</button>
+                    <button class="md-btn md-btn-text md-btn-sm" id="btnEditOwned">Chọn lọ màu</button>
+                  </div>
+                </div>
+
+                <!-- Quick Cake Trend Presets -->
+                <div style="margin-top:16px;">
+                  <span class="md-label-medium">Tông bánh kem phổ biến</span>
+                  <div class="presets-grid" id="cakePresetsContainer"></div>
+                </div>
+              </div>
+
+              <div class="md-card-outlined">
+                <div class="card-head">
+                  <div>
+                    <h2 class="md-title-medium">2. Công thức chấm màu thực phẩm</h2>
+                    <p class="md-body-small" id="hexFormulaSummary">Tổng 5 giọt · Độ sai lệch cảm nhận ΔE 1.2</p>
+                  </div>
+                  <button class="md-btn md-btn-outlined md-btn-sm" id="btnCopyFormulaText">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>Chép công thức</span>
+                  </button>
+                </div>
+
+                <div class="formula-dots-banner" id="hexDotsBanner"></div>
+                <div class="ratio-bar" id="hexRatioBar"></div>
+                <div class="recipe-list" id="hexRecipeList"></div>
+                <div class="alt-recipe-box" id="hexAltBox" style="display:none;"></div>
+              </div>
+
+              <div class="md-card-filled">
+                <h3 class="md-title-medium" style="margin-bottom:12px;">Mẹo pha màu trong bếp</h3>
+                <div class="tips-list" id="hexTipsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             TAB 2: FREE-MIX STUDIO (SELECT UP TO 10 DROPS FROM 24 FOOD COLORS)
+             ================================================================== -->
+        <section id="view-free-mix" class="view-section" aria-label="Tự chọn màu thực phẩm để pha">
+          <div class="workspace-grid">
+            <!-- Left Column: M3 Elevated Dish & 10-Drop Tray -->
+            <div class="md-card-elevated dish-stage">
+              <div class="card-head" style="width:100%; margin-bottom:6px;">
+                <div style="text-align:left;">
+                  <h2 class="md-title-medium">Khay pha tự do 3D</h2>
+                  <p class="md-body-small">Chọn tối đa 10 giọt — chạm nhiều lần để tăng tỉ lệ</p>
+                </div>
+                <span class="slots-counter" id="freeDropCounter">0 / 10 giọt</span>
+              </div>
+
+              <div class="dish-canvas-box">
+                <canvas id="freeDishCanvas" width="288" height="288" aria-label="Đĩa sứ 3D tự pha màu thực phẩm"></canvas>
+              </div>
+              <p class="dish-hint" id="freeDishHint">Chọn màu thực phẩm ở danh sách bên cạnh để nhỏ lên đĩa sứ</p>
+
+              <!-- 3D Surface Finish M3 Segmented Toggle -->
+              <div class="finish-row">
+                <span class="finish-label">Bề mặt 3D:</span>
+                <div class="md-segmented compact" role="group" aria-label="Chọn độ bóng bề mặt kem">
+                  <button class="md-segmented-btn active" data-finish="glossy">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Bóng mịn</span>
+                  </button>
+                  <button class="md-segmented-btn" data-finish="matte">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Kem lì</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 10 Visual 3D Drop Slots -->
+              <div class="slots-header">
+                <span class="md-label-medium" style="margin:0;">10 vị trí giọt màu (chạm để bỏ)</span>
+                <button class="md-btn md-btn-text md-btn-sm" id="btnFreeUndo" disabled>Hoàn tác</button>
+              </div>
+              <div class="drop-slots-row" id="freeDropSlots"></div>
+
+              <!-- Mix & Reset Actions -->
+              <div class="btn-row" style="justify-content:center; margin-bottom:16px;">
+                <button class="md-btn md-btn-filled" id="btnFreeSwirl" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M22 2v6h-6"/></svg>
+                  <span>Khuấy trộn màu</span>
+                </button>
+                <button class="md-btn md-btn-outlined" id="btnFreeReset" disabled>
+                  <span>Pha lại</span>
+                </button>
+              </div>
+
+              <!-- Resulting Mixed Color Card -->
+              <div class="color-identity" id="freeResultCard">
+                <div class="color-id-top">
+                  <div class="swatch-3d-sphere" id="freeResultSwatch" style="--dot-color:#FDFCFA"></div>
+                  <div class="color-name-wrap">
+                    <div class="color-name-row">
+                      <input type="text" class="color-name-input" id="freeColorNameInput" value="Chưa có giọt màu" aria-label="Tên màu vừa tự pha" />
+                      <button class="md-icon-btn" id="btnFreeRerollName" title="Đổi tên thú vị khác" disabled>
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>
+                      </button>
+                    </div>
+                    <div class="color-en-hex">
+                      <span class="color-en" id="freeColorEnName">Chọn màu bên phải để bắt đầu</span>
+                      <button class="hex-chip" id="btnFreeCopyCode" title="Sao chép mã HEX">
+                        <span id="freeResultCode">#FDFCFA</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="shade-trio" id="freeShadeTrio">
+                  <div class="shade-trio-cell" id="freeToneHighlight">Ánh sáng</div>
+                  <div class="shade-trio-cell" id="freeToneMid">Thân màu</div>
+                  <div class="shade-trio-cell" id="freeToneShadow">Vùng tối</div>
+                </div>
+                <div class="personal-color-row" id="freePersonalColor" style="display:none;"></div>
+                <p class="color-vibe" id="freeColorVibe">Nhỏ từng chấm màu gel lên đĩa sứ và thử nghiệm tỉ lệ pha màu của riêng bạn.</p>
+              </div>
+
+              <div class="btn-row" style="width:100%; margin-top:14px;">
+                <button class="md-btn md-btn-tonal" id="btnFreeSave" disabled style="flex:1;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                  <span>Lưu màu này</span>
+                </button>
+                <button class="md-btn md-btn-outlined" id="btnFreeCopyFormula" disabled>
+                  <span>Chép tỉ lệ</span>
+                </button>
+              </div>
+
+              <div id="freeRatioSection" style="width:100%; margin-top:14px; text-align:left; display:none;">
+                <div class="ratio-bar" id="freeRatioBar"></div>
+                <div class="recipe-list" id="freeRecipeList" style="margin-top:10px;"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Researched 24 Food Coloring Gel Catalog -->
+            <div class="stack">
+              <div class="md-card-outlined">
+                <div class="card-head">
+                  <div>
+                    <h2 class="md-title-medium">24 màu thực phẩm gel chuẩn làm bánh</h2>
+                    <p class="md-body-small">Tham chiếu bảng màu AmeriColor, Wilton & Chefmaster — chạm vào màu để nhỏ thêm 1 giọt</p>
+                  </div>
+                </div>
+
+                <div class="filter-chips" id="pigmentFilterChips"></div>
+                <div class="pigment-grid" id="pigmentCatalogGrid"></div>
+              </div>
+
+              <div class="md-card-filled" id="freeTipsCard" style="display:none;">
+                <h3 class="md-title-medium" style="margin-bottom:12px;">Ghi chú làm bánh cho màu này</h3>
+                <div class="tips-list" id="freeTipsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             TAB 3: SAVED SWATCH BOOK
+             ================================================================== -->
+        <section id="view-saved-book" class="view-section" aria-label="Sổ màu thực phẩm đã lưu">
+          <div class="swatch-toolbar">
+            <div class="md-search-bar">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="savedSearchInput" placeholder="Tìm theo tên màu, mã HEX, ghi chú bánh..." />
+            </div>
+            <div class="btn-row">
+              <button class="md-btn md-btn-outlined md-btn-sm" id="btnExportSwatches">Xuất JSON</button>
+              <button class="md-btn md-btn-text md-btn-sm" id="btnClearAllSwatches" style="color:var(--md-sys-color-error);">Xóa tất cả</button>
+            </div>
+          </div>
+
+          <div id="savedSwatchGrid" class="swatch-grid"></div>
+          <div id="savedEmptyState" class="empty-state" style="display:none;">
+            <div style="display:inline-flex; gap:8px; margin-bottom:4px;">
+              <span class="gel-dot" style="--dot-color:#E84A7F"></span>
+              <span class="gel-dot" style="--dot-color:#F7D72C"></span>
+              <span class="gel-dot" style="--dot-color:#4BA3E3"></span>
+            </div>
+            <h3>Sổ màu của bạn chưa có công thức nào</h3>
+            <p>Hãy thử gợi ý công thức từ mã HEX hoặc tự pha một màu kem ưng ý rồi bấm <strong>Lưu lại</strong> để lưu cho các lần làm bánh sau!</p>
+            <button class="md-btn md-btn-filled" id="btnGoToMixer">Bắt đầu pha màu</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- M3 Save Recipe Dialog -->
+  <div class="modal-backdrop" id="saveModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="md-dialog">
+      <h3 class="dialog-title" id="saveModalTitle">Lưu vào Sổ màu</h3>
+      <p class="dialog-desc">Đặt tên dễ nhớ và thêm ghi chú loại kem hoặc bánh để tra cứu lại nhanh.</p>
+
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px; padding:14px; background:var(--md-sys-color-surface-container-low); border-radius:12px; border:1px solid var(--md-sys-color-outline-variant);">
+        <div class="swatch-3d-sphere" id="saveModalSwatch" style="width:52px; height:52px;"></div>
+        <div>
+          <div style="font-family:var(--md-font-mono); font-weight:700; font-size:14px;" id="saveModalHex">#C78B93</div>
+          <div style="font-size:12.5px; color:var(--md-sys-color-on-surface-variant); margin-top:2px;" id="saveModalFormulaPreview"></div>
+        </div>
+      </div>
+
+      <div class="dialog-field">
+        <div class="md-outlined-field">
+          <label for="saveModalNameInput">Tên màu</label>
+          <input type="text" id="saveModalNameInput" placeholder="VD: Hồng Đất Bánh Cưới" />
+        </div>
+      </div>
+
+      <div class="dialog-field">
+        <div class="md-outlined-field">
+          <label for="saveModalNoteInput">Ghi chú làm bánh (không bắt buộc)</label>
+          <textarea id="saveModalNoteInput" rows="2" placeholder="VD: Dùng cho 200g kem bơ Thụy Sĩ, ủ lạnh 2 tiếng lên màu rất đẹp"></textarea>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="md-btn md-btn-text" id="btnCancelSave">Hủy</button>
+        <button class="md-btn md-btn-filled" id="btnConfirmSave">Lưu công thức</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 Owned Pigments Dialog -->
+  <div class="modal-backdrop" id="ownedModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="ownedModalTitle">
+    <div class="md-dialog" style="max-width:640px;">
+      <h3 class="dialog-title" id="ownedModalTitle">Chọn lọ màu bạn đang có</h3>
+      <p class="dialog-desc">App sẽ chỉ gợi ý công thức pha màu từ đúng những lọ màu bạn đánh dấu.</p>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="md-btn md-btn-outlined md-btn-sm" id="btnOwnedBasic12">Chọn bộ 12 cơ bản</button>
+        <button class="md-btn md-btn-outlined md-btn-sm" id="btnOwnedSelectAll">Chọn cả 24 màu</button>
+      </div>
+
+      <div class="owned-grid" id="ownedPigmentsGrid"></div>
+
+      <div class="dialog-footer">
+        <button class="md-btn md-btn-text" id="btnCloseOwned">Đóng</button>
+        <button class="md-btn md-btn-filled" id="btnApplyOwned">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 Snackbar -->
+  <div class="md-snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/spectral.js"></script>
+  <script defer src="js/pigments.js"></script>
+  <script defer src="js/solver.js"></script>
+  <script defer src="js/namer.js"></script>
+  <script defer src="js/dish-canvas.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

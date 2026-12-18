@@ -179,6 +179,8 @@ button {
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
   background: var(--md-sys-color-surface);
 }
 
@@ -576,12 +578,20 @@ button {
   grid-template-columns: minmax(340px, 436px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+  width: 100%;
+}
+
+.workspace-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Official M3 Card Types (Consistent 16dp Corner Radius) */
@@ -591,6 +601,8 @@ button {
   padding: 22px;
   border: 1px solid var(--md-sys-color-outline-variant);
   box-shadow: var(--md-sys-elevation-level1);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .md-card-outlined {
@@ -598,12 +610,16 @@ button {
   border-radius: var(--md-sys-shape-corner-large);
   padding: 20px;
   border: 1px solid var(--md-sys-color-outline-variant);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .md-card-filled {
   background: var(--md-sys-color-surface-container-low);
   border-radius: var(--md-sys-shape-corner-large);
   padding: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-head {
@@ -1370,6 +1386,43 @@ button {
   align-items: center;
 }
 
+.presets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.presets-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.trend-source-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.btn-refresh-presets svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 360ms var(--md-motion-emphasized-decel);
+}
+
+.btn-refresh-presets.spinning svg {
+  transform: rotate(360deg);
+}
+
 .presets-grid {
   display: flex;
   flex-wrap: wrap;
@@ -2068,6 +2121,392 @@ button {
 }
 
 /* ==========================================================================
+   Tab 3: Color Description & Generative Harmony Studio (M3 Neutral Studio)
+   ========================================================================== */
+.describe-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+
+.describe-hero-card .md-outlined-field label {
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.describe-count-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.describe-count-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.describe-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.describe-field {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.describe-field input {
+  height: 48px;
+  background: var(--md-sys-color-surface);
+}
+
+.describe-form-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.describe-form-actions .md-btn {
+  height: 48px;
+}
+
+.describe-samples-wrap {
+  margin-top: 14px;
+}
+
+.describe-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.describe-tag-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.describe-suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.desc-color-card {
+  border-radius: var(--md-sys-shape-corner-large);
+  border: 1.5px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition:
+    border-color var(--md-dur-short) var(--md-motion-standard),
+    box-shadow var(--md-dur-short) var(--md-motion-standard),
+    transform 140ms var(--md-motion-standard);
+  min-width: 0;
+}
+
+.desc-color-card:hover {
+  border-color: var(--md-sys-color-outline);
+  box-shadow: var(--md-sys-elevation-level2);
+  transform: translateY(-2px);
+}
+
+.desc-color-card.selected {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary), var(--md-sys-elevation-level2);
+}
+
+.desc-color-banner {
+  height: 102px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  background-image:
+    radial-gradient(ellipse at 24% 18%, rgba(255, 255, 255, 0.28) 0%, transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, transparent 48%, rgba(0, 0, 0, 0.16) 100%);
+}
+
+.desc-selected-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: rgba(20, 21, 23, 0.78);
+  color: #FFFFFF;
+  backdrop-filter: blur(6px);
+}
+
+.desc-color-body {
+  padding: 13px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.desc-color-name {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+  line-height: 21px;
+}
+
+.desc-color-role {
+  margin: 0;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 17px;
+}
+
+.desc-color-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.harmony-anchor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  margin-bottom: 14px;
+}
+
+.harmony-anchor-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.harmony-anchor-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.harmony-anchor-sub {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-top: 2px;
+}
+
+.harmony-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.harmony-card {
+  border-radius: var(--md-sys-shape-corner-large);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  transition: box-shadow var(--md-dur-short) var(--md-motion-standard);
+}
+
+.harmony-card:hover {
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.harmony-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.harmony-principle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.harmony-rule-badge {
+  font-family: var(--md-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.harmony-strip {
+  display: flex;
+  height: 58px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.harmony-strip-seg {
+  height: 100%;
+  border: none;
+  padding: 0 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  font-family: var(--md-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  transition: flex-grow 180ms var(--md-motion-standard);
+  min-width: 0;
+}
+
+.harmony-strip-seg:hover {
+  filter: brightness(1.04);
+}
+
+.harmony-swatches-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.harmony-swatch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  min-width: 0;
+}
+
+.harmony-swatch-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.harmony-swatch-meta {
+  min-width: 0;
+}
+
+.harmony-swatch-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.harmony-swatch-hex {
+  font-family: var(--md-font-mono);
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.harmony-mix-mini {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-corner-full);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background-color var(--md-dur-short) var(--md-motion-standard);
+}
+
+.harmony-mix-mini:hover {
+  background: var(--md-sys-color-secondary-container);
+  border-color: transparent;
+}
+
+.harmony-mood-box {
+  padding: 12px 13px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.harmony-mood-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.harmony-mood-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.harmony-mood-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.harmony-mood-vibe {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.harmony-baking-guide {
+  margin: 2px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--md-sys-color-outline-variant);
+  font-size: 12px;
+  line-height: 17.5px;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ==========================================================================
    M3 Snackbar (4dp Extra-Small Corner, Inverse Surface)
    ========================================================================== */
 .md-snackbar {
@@ -2097,11 +2536,11 @@ button {
 }
 
 /* ==========================================================================
-   Responsive M3 Window Size Classes (Compact < 768px -> Bottom Nav Bar)
+   Responsive M3 Window Size Classes (Compact < 768px -> iPhone Portrait Optimized)
    ========================================================================== */
 @media (max-width: 980px) {
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .dish-canvas-box {
     width: 268px;
@@ -2111,7 +2550,15 @@ button {
 
 @media (max-width: 767px) {
   html, body {
-    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .app-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
   }
 
   /* Prevent iOS Safari auto-zoom when focusing inputs */
@@ -2151,34 +2598,41 @@ button {
     flex-direction: row;
     justify-content: space-around;
     margin-top: 0;
-    gap: 4px;
+    gap: 2px;
   }
 
   .md-nav-indicator {
-    width: 64px;
+    width: 56px;
     height: 30px;
+  }
+
+  .md-nav-label {
+    font-size: 10.5px;
   }
 
   .app-scaffold {
     margin-left: 0;
-    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .md-top-app-bar {
     height: auto;
     min-height: 54px;
-    padding: 8px 0;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 0 8px;
+    width: 100%;
   }
 
   .top-bar-inner {
-    padding: 0 14px;
+    padding: 0 max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
     gap: 8px;
     flex-wrap: wrap;
   }
 
   .top-bar-left {
-    flex: 1;
-    min-width: 160px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .md-title-large {
@@ -2195,18 +2649,25 @@ button {
 
   .top-bar-actions {
     gap: 6px;
+    max-width: 100%;
   }
 
   .sound-btn {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
+  }
+
+  .md-segmented {
+    max-width: 100%;
   }
 
   .md-segmented-btn {
     height: 36px;
-    padding: 0 11px;
+    padding: 0 10px;
     font-size: 12.5px;
     gap: 5px;
+    min-width: 0;
   }
 
   .md-segmented-btn .seg-check {
@@ -2214,15 +2675,25 @@ button {
   }
 
   .main-wrap {
-    padding: 12px 12px 28px;
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) 32px max(12px, env(safe-area-inset-left, 0px));
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .view-section {
+    width: 100%;
+    max-width: 100%;
   }
 
   .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+    width: 100%;
   }
 
   .stack {
     gap: 14px;
+    width: 100%;
   }
 
   .md-card-elevated,
@@ -2230,38 +2701,67 @@ button {
   .md-card-filled {
     padding: 15px;
     border-radius: 16px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .dish-stage > * {
+    max-width: 100%;
   }
 
   .card-head {
     margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card-head > div {
+    min-width: 0;
+    flex: 1 1 180px;
   }
 
   .dish-canvas-box {
-    width: 232px;
-    height: 232px;
+    width: min(232px, 68vw);
+    height: min(232px, 68vw);
     margin: 2px auto 6px;
   }
 
   .dish-hint {
     font-size: 12px;
     margin-bottom: 10px;
+    max-width: 100%;
+  }
+
+  .compare-half {
+    padding: 9px 10px;
+    min-width: 0;
+  }
+
+  .compare-hex {
+    font-size: 13px;
   }
 
   .color-identity {
     padding: 13px;
+    max-width: 100%;
   }
 
   .swatch-3d-sphere {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
   }
 
   .color-name-input {
     font-size: 16px !important;
   }
 
+  .md-outlined-field {
+    min-width: 0;
+  }
+
   .hsl-sliders {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -2271,16 +2771,18 @@ button {
     height: 24px;
   }
 
-  /* Horizontal touch-scroll chips & presets on iPhone */
+  /* Strictly contained horizontal touch-scroll chips & presets on iPhone (NEVER widens card!) */
   .filter-chips,
   .presets-grid {
+    display: flex;
     flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 4px;
-    margin-inline: -4px;
-    padding-inline: 4px;
   }
 
   .filter-chips::-webkit-scrollbar,
@@ -2297,11 +2799,18 @@ button {
   .pigment-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
   }
 
   .pigment-card {
-    padding: 11px;
+    padding: 10px;
     gap: 6px;
+    min-width: 0;
+  }
+
+  .pigment-name,
+  .pigment-en {
+    word-break: break-word;
   }
 
   .pigment-drop-dot {
@@ -2310,8 +2819,14 @@ button {
   }
 
   .recipe-item {
-    padding: 9px 11px;
+    padding: 9px 10px;
     gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .recipe-item-left {
+    flex: 1 1 150px;
+    min-width: 0;
   }
 
   .recipe-item-sub {
@@ -2321,15 +2836,56 @@ button {
     overflow: hidden;
   }
 
+  .recipe-item-right {
+    gap: 6px;
+  }
+
   .personal-color-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
+    max-width: 100%;
   }
 
   .swatch-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .describe-suggestions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .harmony-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .harmony-swatches-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .describe-form-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .describe-form-actions .md-btn {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .swatch-actions,
+  .slots-header,
+  .alt-recipe-box > div {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .md-search-bar {
@@ -2351,19 +2907,24 @@ button {
     max-height: 88vh;
   }
 
+  .owned-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .md-snackbar {
     left: 50%;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* Dedicated iPhone SE / 13 mini / 14 / 15 / 16 Pro (360px - 440px) optimizations */
-@media (max-width: 480px) {
+/* Dedicated iPhone SE / 13 mini / 14 / 15 / 16 Pro Max Portrait (320px - 560px) */
+@media (max-width: 560px) {
   .top-bar-inner {
+    padding: 0 12px;
     row-gap: 8px;
   }
 
-  /* Clean 2-row iPhone header: Brand + Icons on Row 1, Base Switch full-width on Row 2 */
+  /* Clean 2-row iPhone header: Brand + Title on Row 1, Theme/Sound + Base Switch full-width on Row 2 */
   .top-bar-actions {
     width: 100%;
     justify-content: space-between;
@@ -2375,30 +2936,45 @@ button {
 
   .top-bar-actions .md-segmented-btn {
     flex: 1;
+    padding: 0 8px;
   }
 
   .dish-canvas-box {
-    width: 214px;
-    height: 214px;
+    width: min(210px, 64vw);
+    height: min(210px, 64vw);
   }
 
   /* Comfortable 5x2 grid for 10-drop tray on iPhone */
   .drop-slots-row {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
     max-width: 248px;
   }
 
   .dish-stage .btn-row {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* When there are 3 buttons in the bottom save row, make Save span full top row and 2 secondary buttons sit 50/50 below! */
+  .dish-stage .btn-row:has(> :nth-child(3)) > :first-child {
+    grid-column: 1 / -1;
   }
 
   .dish-stage .btn-row .md-btn {
-    flex: 1;
+    width: 100%;
     min-width: 0;
-    padding: 0 12px;
-    font-size: 13px;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 12.5px;
     height: 42px;
+  }
+
+  .dish-stage .btn-row .md-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .scope-bar {
@@ -2407,8 +2983,41 @@ button {
     gap: 8px;
   }
 
+  .scope-pills {
+    width: 100%;
+  }
+
   .formula-dots-banner {
     padding: 10px 12px;
     gap: 6px;
+  }
+
+  .formula-dot-group {
+    padding: 5px 8px;
+    gap: 4px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .formula-dot-group .gel-dot {
+    width: 20px;
+    height: 20px;
+  }
+
+  .describe-suggestions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desc-color-banner {
+    height: 84px;
+  }
+
+  .harmony-strip {
+    height: 48px;
+  }
+
+  .harmony-strip-seg {
+    font-size: 9.5px;
+    padding: 0 3px 5px;
   }
 }

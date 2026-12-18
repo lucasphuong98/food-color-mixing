@@ -46,6 +46,13 @@
           <span class="md-nav-label">Tự chọn pha</span>
         </button>
 
+        <button class="md-nav-item" data-tab="color-describe" role="tab" aria-selected="false">
+          <span class="md-nav-indicator">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/></svg>
+          </span>
+          <span class="md-nav-label">Mô tả màu</span>
+        </button>
+
         <button class="md-nav-item" data-tab="saved-book" role="tab" aria-selected="false">
           <span class="md-nav-indicator">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
@@ -161,7 +168,7 @@
                   <span>Khuấy trộn màu</span>
                 </button>
                 <button class="md-btn md-btn-outlined" id="btnHexShowDots">
-                  <span>Xem chấm 3D</span>
+                  <span>Xem giọt màu</span>
                 </button>
               </div>
 
@@ -256,9 +263,18 @@
                   </div>
                 </div>
 
-                <!-- Quick Cake Trend Presets -->
+                <!-- Quick Cake Trend Presets + Algorithmic Viral Trend Refresh -->
                 <div style="margin-top:16px;">
-                  <span class="md-label-medium">Tông bánh kem phổ biến</span>
+                  <div class="presets-header">
+                    <div class="presets-title-group">
+                      <span class="md-label-medium" style="margin:0;">Tông bánh kem phổ biến</span>
+                      <span class="trend-source-tag" id="presetTrendTag">Cổ điển · 12 tông bánh</span>
+                    </div>
+                    <button type="button" class="md-btn md-btn-outlined md-btn-sm btn-refresh-presets" id="btnRefreshPresets" title="Làm mới danh sách tông màu bánh viral (Hàn Quốc, Nhật Bản, Pinterest, Cosmos)">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M22 2v6h-6"/></svg>
+                      <span>Làm mới</span>
+                    </button>
+                  </div>
                   <div class="presets-grid" id="cakePresetsContainer"></div>
                 </div>
               </div>
@@ -409,7 +425,99 @@
         </section>
 
         <!-- ==================================================================
-             TAB 3: SAVED SWATCH BOOK
+             TAB 3: COLOR DESCRIPTION & GENERATIVE HARMONY STUDIO
+             ================================================================== -->
+        <section id="view-color-describe" class="view-section" aria-label="Mô tả màu và gợi ý phối màu">
+          <div class="describe-layout">
+            <!-- Prompt Input Card -->
+            <div class="md-card-elevated describe-hero-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="md-title-medium">Mô tả màu bạn mong muốn</h2>
+                  <p class="md-body-small">Nhập bất kỳ từ khóa nào (tên món bánh, thức uống, thiên nhiên, cảm xúc...) hoặc mã HEX — hệ thống sẽ sinh mới 2–5 sắc độ khớp mô tả.</p>
+                </div>
+                <div class="describe-count-group" role="group" aria-label="Số lượng màu gợi ý">
+                  <span class="describe-count-label">Số màu:</span>
+                  <div class="md-segmented compact" id="describeCountSeg">
+                    <button class="md-segmented-btn" data-desc-count="2">2</button>
+                    <button class="md-segmented-btn" data-desc-count="3">3</button>
+                    <button class="md-segmented-btn active" data-desc-count="4">4</button>
+                    <button class="md-segmented-btn" data-desc-count="5">5</button>
+                  </div>
+                </div>
+              </div>
+
+              <form class="describe-input-row" id="describeForm">
+                <div class="md-outlined-field describe-field">
+                  <label for="describeQueryInput">Mô tả màu hoặc mã HEX</label>
+                  <input type="text" id="describeQueryInput" value="Tiramisu" placeholder="VD: tiramisu, matcha, đỏ rượu, burgandy, hoàng hôn Đà Lạt, #8B2635..." autocomplete="off" />
+                </div>
+                <div class="describe-form-actions">
+                  <button type="submit" class="md-btn md-btn-filled" id="btnDescribeGenerate">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                    <span>Gợi ý màu</span>
+                  </button>
+                  <button type="button" class="md-btn md-btn-outlined" id="btnDescribeRegenerate" title="Sinh ra bộ biến thể sắc độ mới không lặp lại">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M22 2v6h-6"/></svg>
+                    <span>Biến thể mới</span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="describe-samples-wrap">
+                <span class="md-label-medium" style="margin-bottom:6px;">Thử nhanh ý tưởng:</span>
+                <div class="presets-grid" id="describeSampleChips"></div>
+              </div>
+            </div>
+
+            <!-- Section 1: 2-5 Generated Matching Colors -->
+            <div class="md-card-outlined">
+              <div class="card-head">
+                <div>
+                  <h2 class="md-title-medium">1. Màu sắc khớp với mô tả</h2>
+                  <p class="md-body-small" id="describeInterpretation">Nhận diện cảm hứng Tiramisu — chạm vào một màu để xem các gợi ý phối màu bên dưới.</p>
+                </div>
+                <div class="describe-tags" id="describeMatchedTags"></div>
+              </div>
+
+              <div class="describe-suggestions-grid" id="describeSuggestionsGrid"></div>
+            </div>
+
+            <!-- Section 2: Design Color-Theory Harmony & Mood/Vibe Studio -->
+            <div class="md-card-outlined">
+              <div class="card-head">
+                <div>
+                  <h2 class="md-title-medium">2. Gợi ý phối màu theo nguyên tắc thiết kế</h2>
+                  <p class="md-body-small">Tự động tính toán bảng phối từ màu bạn đang chọn kèm mô tả Mood &amp; Vibe và gợi ý ứng dụng lên bánh.</p>
+                </div>
+                <button class="md-btn md-btn-outlined md-btn-sm" id="btnHarmonyShuffle" title="Sinh biến thể sắc độ & sắc thái mới cho các bảng phối">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+                  <span>Biến tấu phối màu</span>
+                </button>
+              </div>
+
+              <!-- Selected Anchor Summary Strip -->
+              <div class="harmony-anchor-bar" id="harmonyAnchorBar"></div>
+
+              <!-- Principle Filter Chips -->
+              <div class="filter-chips" id="harmonyFilterChips">
+                <button class="md-chip selected" data-harmony-filter="all">Tất cả (6 nguyên tắc)</button>
+                <button class="md-chip" data-harmony-filter="analogous">Tương đồng</button>
+                <button class="md-chip" data-harmony-filter="complementary">Bổ túc trực tiếp</button>
+                <button class="md-chip" data-harmony-filter="split">Bổ túc phân nhánh</button>
+                <button class="md-chip" data-harmony-filter="monochromatic">Đơn sắc Ombré</button>
+                <button class="md-chip" data-harmony-filter="triadic">Bộ ba tam giác</button>
+                <button class="md-chip" data-harmony-filter="tetradic">Bộ tứ cân bằng</button>
+              </div>
+
+              <!-- Generated Harmony Cards Grid -->
+              <div class="harmony-grid" id="harmonyCardsGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             TAB 4: SAVED SWATCH BOOK
              ================================================================== -->
         <section id="view-saved-book" class="view-section" aria-label="Sổ màu thực phẩm đã lưu">
           <div class="swatch-toolbar">
@@ -503,6 +611,8 @@
   <script defer src="js/pigments.js"></script>
   <script defer src="js/solver.js"></script>
   <script defer src="js/namer.js"></script>
+  <script defer src="js/cake-trends.js"></script>
+  <script defer src="js/color-describe.js"></script>
   <script defer src="js/dish-canvas.js"></script>
   <script defer src="js/app.js"></script>
 </body>

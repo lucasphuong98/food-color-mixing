@@ -9,6 +9,8 @@
   const Solver = global.ColorLab.Solver;
   const Namer = global.ColorLab.Namer;
   const Sound = global.ColorLab.Sound;
+  const CakeTrends = global.ColorLab.CakeTrends;
+  const ColorDescribe = global.ColorLab.ColorDescribe;
   const MixingDishCanvas = global.ColorLab.MixingDishCanvas;
   const shadeToneHex = global.ColorLab.shadeToneHex;
 
@@ -33,6 +35,7 @@
     hexSolution: null,
     hexNameVariant: 0,
     hexCustomName: null,
+    presetRefreshCount: 0,
 
     // Tab 2: Free-Mix Studio (max 10 drops)
     freeDrops: [],
@@ -42,7 +45,16 @@
     freeCustomName: null,
     freeHasSwirled: false,
 
-    // Tab 3: Saved Swatch Book
+    // Tab 3: Color Description & Harmony Studio
+    describeQuery: 'Tiramisu',
+    describeCount: 4,
+    describeSeed: 0,
+    describeResult: null,
+    describeSelectedHex: null,
+    harmonySeed: 0,
+    harmonyFilter: 'all',
+
+    // Tab 4: Saved Swatch Book
     savedSwatches: loadSavedSwatches(),
     savedQuery: '',
 
@@ -56,6 +68,7 @@
   const TAB_TITLES = {
     'hex-finder': 'Food Color Mixing',
     'free-mix': 'Food Color Mixing · Tự Chọn Pha',
+    'color-describe': 'Food Color Mixing · Mô Tả Màu',
     'saved-book': 'Food Color Mixing · Sổ Màu'
   };
 
@@ -843,6 +856,141 @@
   }
 
   // =========================================================================
+  // TAB 3: Color Description & Generative Harmony Studio
+  // =========================================================================
+  function jumpToHexMix(hex, label) {
+    if (Sound) Sound.playTabClick();
+    switchTab('hex-finder');
+    updateHexTarget(hex);
+    showToast(`Đã nạp ${label ? `"${label}" (${hex})` : hex} sang công thức pha màu!`);
+  }
+
+  function renderColorDescribe() {
+    if (!ColorDescribe) return;
+    const res = ColorDescribe.generateFromDescription(state.describeQuery, state.describeCount, state.describeSeed);
+    state.describeResult = res;
+
+    $('describeInterpretation').textContent = res.interpretation;
+    $('describeMatchedTags').innerHTML = res.matchedTags
+      .map((tag) => `<span class="describe-tag-pill">${escapeHtml(tag)}</span>`)
+      .join('');
+
+    if (!res.colors.some((c) => c.hex === state.describeSelectedHex)) {
+      state.describeSelectedHex = res.colors[0] ? res.colors[0].hex : '#C98A92';
+      state.harmonySeed = 0;
+    }
+
+    renderDescribeCards();
+    renderHarmonyStudio();
+  }
+
+  function renderDescribeCards() {
+    const res = state.describeResult;
+    if (!res) return;
+    const grid = $('describeSuggestionsGrid');
+
+    grid.innerHTML = res.colors.map((c) => {
+      const isSelected = c.hex === state.describeSelectedHex;
+      return `
+        <article class="desc-color-card ${isSelected ? 'selected' : ''}" data-select-hex="${c.hex}" tabindex="0" role="button" aria-pressed="${isSelected}">
+          <div class="desc-color-banner" style="background-color:${c.hex}">
+            <button type="button" class="swatch-hex-pill" data-copy-hex="${c.hex}" title="Sao chép mã HEX">${c.hex}</button>
+            ${isSelected ? '<span class="desc-selected-pill">Đang phối màu</span>' : ''}
+          </div>
+          <div class="desc-color-body">
+            <h3 class="desc-color-name">${escapeHtml(c.name)}</h3>
+            <p class="desc-color-role">${escapeHtml(c.role)}</p>
+            <span class="swatch-pc-pill">${escapeHtml(c.personalColor.vi)}</span>
+            <div class="desc-color-actions">
+              <button type="button" class="md-btn md-btn-text md-btn-sm" data-select-hex="${c.hex}">
+                ${isSelected ? '✓ Đang chọn' : 'Phối màu'}
+              </button>
+              <button type="button" class="md-btn md-btn-tonal md-btn-sm" data-mix-hex="${c.hex}" data-mix-name="${escapeHtml(c.name)}">
+                Pha màu →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderHarmonyStudio() {
+    if (!ColorDescribe || !state.describeSelectedHex) return;
+    const anchorHex = state.describeSelectedHex;
+    const anchorNamed = Namer.nameColor(anchorHex, 0);
+    const anchorPc = Namer.analyzePersonalColor(anchorHex);
+
+    $('harmonyAnchorBar').innerHTML = `
+      <div class="harmony-anchor-left">
+        <div class="swatch-3d-sphere" style="--dot-color:${anchorHex}; width:44px; height:44px;"></div>
+        <div style="min-width:0;">
+          <div class="harmony-anchor-title">Màu gốc đang phối: ${escapeHtml(anchorNamed.name)} <span style="font-family:var(--md-font-mono); font-size:12.5px; font-weight:600; color:var(--md-sys-color-on-surface-variant);">(${anchorHex})</span></div>
+          <div class="harmony-anchor-sub">${escapeHtml(anchorNamed.en)} · ${escapeHtml(anchorPc.vi)} (${escapeHtml(anchorPc.traits)})</div>
+        </div>
+      </div>
+      <button type="button" class="md-btn md-btn-filled md-btn-sm" data-mix-hex="${anchorHex}" data-mix-name="${escapeHtml(anchorNamed.name)}">
+        Pha màu gốc này →
+      </button>
+    `;
+
+    const allHarmonies = ColorDescribe.generateHarmonies(anchorHex, state.harmonySeed);
+    const list = state.harmonyFilter === 'all'
+      ? allHarmonies
+      : allHarmonies.filter((h) => h.id === state.harmonyFilter);
+
+    $('harmonyCardsGrid').innerHTML = list.map((h) => {
+      const stripHtml = h.colors.map((c) => {
+        const fg = Spectral.isLightColor(c.hex) ? '#1F1F1F' : '#FFFFFF';
+        const flexW = parseInt(c.ratio, 10) || 25;
+        return `
+          <button type="button" class="harmony-strip-seg" data-copy-hex="${c.hex}"
+            style="flex:${flexW} 1 0; background-color:${c.hex}; color:${fg};"
+            title="Chạm để sao chép ${c.hex} (${escapeHtml(c.name)})">
+            <span>${c.hex}</span>
+          </button>
+        `;
+      }).join('');
+
+      const swatchesHtml = h.colors.map((c) => `
+        <div class="harmony-swatch-item">
+          <div class="harmony-swatch-left">
+            <span class="gel-dot gel-dot-sm" style="--dot-color:${c.hex}"></span>
+            <div class="harmony-swatch-meta">
+              <div class="harmony-swatch-name">${escapeHtml(c.name)}</div>
+              <div class="harmony-swatch-hex">${c.hex} · ${c.ratio}</div>
+            </div>
+          </div>
+          <button type="button" class="harmony-mix-mini" data-mix-hex="${c.hex}" data-mix-name="${escapeHtml(c.name)}" title="Chuyển sang tìm công thức pha giọt màu này">
+            Pha →
+          </button>
+        </div>
+      `).join('');
+
+      const tagsHtml = h.moodTags
+        .map((t) => `<span class="harmony-mood-tag">${escapeHtml(t)}</span>`)
+        .join('');
+
+      return `
+        <article class="harmony-card">
+          <div class="harmony-card-head">
+            <h3 class="harmony-principle">${escapeHtml(h.principle)}</h3>
+            <span class="harmony-rule-badge">${escapeHtml(h.ruleBadge)}</span>
+          </div>
+          <div class="harmony-strip" aria-label="Dải tỉ lệ màu phối">${stripHtml}</div>
+          <div class="harmony-swatches-list">${swatchesHtml}</div>
+          <div class="harmony-mood-box">
+            <div class="harmony-mood-title">Mood &amp; Vibe: ${escapeHtml(h.moodTitle)}</div>
+            <div class="harmony-mood-tags">${tagsHtml}</div>
+            <p class="harmony-mood-vibe">${escapeHtml(h.moodVibe)}</p>
+            <p class="harmony-baking-guide"><strong>Gợi ý lên bánh:</strong> ${escapeHtml(h.bakingGuide)}</p>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // =========================================================================
   // Navigation, Base & 3D Finish Controls
   // =========================================================================
   function switchTab(tabId) {
@@ -920,13 +1068,34 @@
       }
     });
 
-    // Cake Trend Presets (with 3D gel dots!)
-    $('cakePresetsContainer').innerHTML = Pigments.CAKE_PRESETS.map((pr) => `
-      <button type="button" class="preset-chip" data-preset-hex="${pr.hex}">
-        <span class="gel-dot gel-dot-sm" style="--dot-color:${pr.hex}"></span>
-        <span>${escapeHtml(pr.name)}</span>
-      </button>
-    `).join('');
+    // Cake Trend Presets (with 3D gel dots + Algorithmic Viral Trend Refresh!)
+    function renderCakePresets(list, badgeText) {
+      $('cakePresetsContainer').innerHTML = list.map((pr) => `
+        <button type="button" class="preset-chip" data-preset-hex="${pr.hex}" title="${escapeHtml(pr.source ? `${pr.source} · ${pr.hex}` : pr.hex)}">
+          <span class="gel-dot gel-dot-sm" style="--dot-color:${pr.hex}"></span>
+          <span>${escapeHtml(pr.name)}</span>
+        </button>
+      `).join('');
+      const tag = $('presetTrendTag');
+      if (tag && badgeText) tag.textContent = badgeText;
+    }
+
+    renderCakePresets(Pigments.CAKE_PRESETS, 'Cổ điển · 12 tông bánh');
+
+    $('btnRefreshPresets').addEventListener('click', () => {
+      if (!CakeTrends) return;
+      state.presetRefreshCount += 1;
+      const btn = $('btnRefreshPresets');
+      btn.classList.remove('spinning');
+      void btn.offsetWidth; // restart CSS spin cleanly
+      btn.classList.add('spinning');
+      setTimeout(() => btn.classList.remove('spinning'), 380);
+
+      if (Sound) Sound.playSoftTick();
+      const batch = CakeTrends.generateViralPresets(state.presetRefreshCount, 12);
+      renderCakePresets(batch.presets, batch.waveBadge);
+      showToast(`Đã làm mới 12 tông bánh (${batch.waveBadge})`);
+    });
 
     $('cakePresetsContainer').addEventListener('click', (e) => {
       const btn = e.target.closest('.preset-chip');
@@ -1197,7 +1366,142 @@
       });
     });
 
-    // Tab 3 Events
+    // Tab 3 Events: Color Description & Harmony Studio
+    if (ColorDescribe) {
+      $('describeSampleChips').innerHTML = ColorDescribe.SAMPLE_PROMPTS.map((sample) => `
+        <button type="button" class="preset-chip" data-desc-sample="${escapeHtml(sample)}">
+          <span>${escapeHtml(sample)}</span>
+        </button>
+      `).join('');
+
+      $('describeSampleChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-desc-sample]');
+        if (!chip) return;
+        if (Sound) Sound.playSoftTick();
+        const q = chip.dataset.descSample;
+        $('describeQueryInput').value = q;
+        state.describeQuery = q;
+        state.describeSeed = 0;
+        state.describeSelectedHex = null;
+        renderColorDescribe();
+      });
+
+      $('describeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = $('describeQueryInput').value.trim();
+        if (!q) {
+          showToast('Hãy nhập mô tả màu hoặc mã HEX (VD: tiramisu, matcha, #8B2635)');
+          $('describeQueryInput').focus();
+          return;
+        }
+        if (Sound) Sound.playTabClick();
+        if (q.toLowerCase() === state.describeQuery.toLowerCase()) {
+          state.describeSeed += 1;
+        } else {
+          state.describeQuery = q;
+          state.describeSeed = 0;
+        }
+        state.describeSelectedHex = null;
+        renderColorDescribe();
+      });
+
+      $('btnDescribeRegenerate').addEventListener('click', () => {
+        const q = $('describeQueryInput').value.trim() || state.describeQuery;
+        state.describeQuery = q;
+        state.describeSeed += 1;
+        state.describeSelectedHex = null;
+        if (Sound) Sound.playSoftTick();
+        renderColorDescribe();
+        showToast('Đã tạo bộ biến thể sắc độ mới!');
+      });
+
+      $('describeCountSeg').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-desc-count]');
+        if (!btn) return;
+        const n = Number(btn.dataset.descCount);
+        if (n === state.describeCount) return;
+        state.describeCount = n;
+        document.querySelectorAll('[data-desc-count]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.descCount) === n);
+        });
+        if (Sound) Sound.playSoftTick();
+        renderColorDescribe();
+      });
+
+      $('describeSuggestionsGrid').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy-hex]');
+        if (copyBtn) {
+          e.stopPropagation();
+          copyToClipboard(copyBtn.dataset.copyHex, `Đã chép mã màu ${copyBtn.dataset.copyHex}`);
+          return;
+        }
+        const mixBtn = e.target.closest('[data-mix-hex]');
+        if (mixBtn) {
+          e.stopPropagation();
+          jumpToHexMix(mixBtn.dataset.mixHex, mixBtn.dataset.mixName);
+          return;
+        }
+        const card = e.target.closest('[data-select-hex]');
+        if (card) {
+          const hex = card.dataset.selectHex;
+          if (hex && hex !== state.describeSelectedHex) {
+            state.describeSelectedHex = hex;
+            state.harmonySeed = 0;
+            if (Sound) Sound.playSoftTick();
+            renderDescribeCards();
+            renderHarmonyStudio();
+          }
+        }
+      });
+
+      $('describeSuggestionsGrid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('.desc-color-card');
+          if (card && card.dataset.selectHex) {
+            e.preventDefault();
+            state.describeSelectedHex = card.dataset.selectHex;
+            state.harmonySeed = 0;
+            renderDescribeCards();
+            renderHarmonyStudio();
+          }
+        }
+      });
+
+      $('btnHarmonyShuffle').addEventListener('click', () => {
+        state.harmonySeed += 1;
+        if (Sound) Sound.playSoftTick();
+        renderHarmonyStudio();
+        showToast('Đã sinh biến tấu phối màu & sắc thái Mood mới!');
+      });
+
+      $('harmonyFilterChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-harmony-filter]');
+        if (!chip) return;
+        state.harmonyFilter = chip.dataset.harmonyFilter;
+        document.querySelectorAll('[data-harmony-filter]').forEach((c) => {
+          c.classList.toggle('selected', c.dataset.harmonyFilter === state.harmonyFilter);
+        });
+        if (Sound) Sound.playSoftTick();
+        renderHarmonyStudio();
+      });
+
+      const handleHarmonyAction = (e) => {
+        const copyBtn = e.target.closest('[data-copy-hex]');
+        if (copyBtn) {
+          copyToClipboard(copyBtn.dataset.copyHex, `Đã chép mã màu ${copyBtn.dataset.copyHex}`);
+          return;
+        }
+        const mixBtn = e.target.closest('[data-mix-hex]');
+        if (mixBtn) {
+          jumpToHexMix(mixBtn.dataset.mixHex, mixBtn.dataset.mixName);
+        }
+      };
+
+      $('harmonyAnchorBar').addEventListener('click', handleHarmonyAction);
+      $('harmonyCardsGrid').addEventListener('click', handleHarmonyAction);
+    }
+
+    // Tab 4 Events (Saved Swatch Book)
     $('savedSearchInput').addEventListener('input', (e) => {
       state.savedQuery = e.target.value;
       renderSavedBook();
@@ -1341,6 +1645,7 @@
     updateOwnedLabel();
     updateHexTarget(state.targetHex);
     renderFreeMix(false);
+    renderColorDescribe();
     renderSavedBook();
   }
 

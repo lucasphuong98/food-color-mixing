@@ -245,7 +245,7 @@
       this.ctx = canvas.getContext('2d');
       this.opts = Object.assign({
         baseHex: '#FDFCFA',
-        finish: 'glossy',
+        finish: 'matte',
         onMixComplete: null,
         onDropClick: null
       }, options || {});
@@ -255,7 +255,7 @@
       this.resultRgb = Spectral.hexToRgb(this.resultHex);
       this.baseHex = this.opts.baseHex;
       this.baseRgb = Spectral.hexToRgb(this.baseHex);
-      this.finish = this.opts.finish || 'glossy';
+      this.finish = this.opts.finish || 'matte';
 
       // Simulation grid (160x160 circular dish)
       const G = 160;

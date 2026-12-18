@@ -413,10 +413,198 @@
     return tips.slice(0, 3);
   }
 
+  /**
+   * Optimize a user's Free-Mix drop combination to find a visually equivalent recipe
+   * using the fewest distinct pigment bottles (and fewest drops).
+   */
+  function optimizeRecipe(mixedHex, currentDrops, options) {
+    ensureProfiles();
+    const opts = options || {};
+    const baseId = opts.baseId || 'white';
+    const currentEntries = simplifyCounts(normalizeEntries(currentDrops));
+    const currentRawCount = Array.isArray(currentDrops) ? currentDrops.length : 0;
+    const currentDistinct = currentEntries.length;
+    if (currentDistinct === 0) return null;
+
+    const normTarget = Spectral.normalizeHex(mixedHex) || '#FDFCFA';
+    const currentSig = currentEntries
+      .slice()
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((e) => `${e.id}:${e.drops}`)
+      .join('|');
+
+    const basic12Ids = Pigments.PIGMENTS.filter((p) => p.isBasic12).map((p) => p.id);
+    const all24Ids = Pigments.PIGMENTS.map((p) => p.id);
+
+    // Gather candidates from both All-24 and Basic-12 solvers
+    const solAll = solveRecipe(normTarget, all24Ids, { baseId, maxDrops: Math.min(8, Math.max(4, currentRawCount)) });
+    const solBasic = solveRecipe(normTarget, basic12Ids, { baseId, maxDrops: Math.min(8, Math.max(4, currentRawCount)) });
+
+    // Also exhaustively check 1-color and 2-color combinations from All-24 for maximum parsimony!
+    const base = Pigments.getBaseById(baseId);
+    const baseProf = base && base.baseWeight > 0 ? profileById.get('base:' + base.id) : null;
+    const baseFactor = base && base.baseWeight > 0 ? 0.22 * base.baseWeight : 0;
+    const targetLab = Spectral.hexToLab(normTarget);
+    const allProfiles = Pigments.PIGMENTS.map((p) => profileById.get(p.id));
+    const M = Pigments.PIGMENTS.length;
+
+    let best1 = null;
+    let best2 = null;
+
+    // 1-bottle check
+    for (let i = 0; i < M; i++) {
+      const profs = baseProf ? [allProfiles[i], baseProf] : [allProfiles[i]];
+      const weights = baseProf ? [1, baseFactor] : [1];
+      const res = Spectral.mixProfilesToLabRgb(profs, weights, profs.length);
+      const dE = Spectral.deltaE2000(targetLab, res.lab);
+      if (!best1 || dE < best1.dE) {
+        const hex = Spectral.rgbToHex(res.r, res.g, res.b);
+        best1 = {
+          entries: [{ id: Pigments.PIGMENTS[i].id, drops: 1 }],
+          mixedHex: hex,
+          dE: Math.round(dE * 10) / 10,
+          matchPercent: Spectral.matchScoreFromDeltaE(dE),
+          totalDrops: 1,
+          distinct: 1
+        };
+      }
+    }
+
+    // 2-bottle check (up to 6 drops total for clean ratios)
+    for (let i = 0; i < M; i++) {
+      for (let j = i + 1; j < M; j++) {
+        for (let a = 1; a <= 5; a++) {
+          for (let b = 1; b <= 6 - a; b++) {
+            if (gcd(a, b) > 1) continue;
+            const tot = a + b;
+            const profs = baseProf ? [allProfiles[i], allProfiles[j], baseProf] : [allProfiles[i], allProfiles[j]];
+            const weights = baseProf ? [a, b, tot * baseFactor] : [a, b];
+            const res = Spectral.mixProfilesToLabRgb(profs, weights, profs.length);
+            const dE = Spectral.deltaE2000(targetLab, res.lab);
+            const score = dE + 0.08 * tot;
+            if (!best2 || score < best2.score) {
+              const hex = Spectral.rgbToHex(res.r, res.g, res.b);
+              const entries = a >= b
+                ? [{ id: Pigments.PIGMENTS[i].id, drops: a }, { id: Pigments.PIGMENTS[j].id, drops: b }]
+                : [{ id: Pigments.PIGMENTS[j].id, drops: b }, { id: Pigments.PIGMENTS[i].id, drops: a }];
+              best2 = {
+                entries,
+                mixedHex: hex,
+                dE: Math.round(dE * 10) / 10,
+                matchPercent: Spectral.matchScoreFromDeltaE(dE),
+                totalDrops: tot,
+                distinct: 2,
+                score
+              };
+            }
+          }
+        }
+      }
+    }
+
+    function buildFormatted(raw) {
+      if (!raw || !raw.entries || raw.entries.length === 0) return null;
+      const entries = simplifyCounts(raw.entries).sort((a, b) => b.drops - a.drops);
+      const totalDrops = entries.reduce((acc, e) => acc + e.drops, 0);
+      const mixed = mixDrops(entries, baseId);
+      const dE = Spectral.hexDeltaE(normTarget, mixed);
+      const sig = entries
+        .slice()
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map((e) => `${e.id}:${e.drops}`)
+        .join('|');
+      return {
+        entries,
+        ingredients: entries.map((e) => ({
+          id: e.id,
+          pigment: Pigments.getPigmentById(e.id),
+          drops: e.drops,
+          percent: Math.round((e.drops / totalDrops) * 100)
+        })).filter((x) => x.pigment),
+        mixedHex: mixed,
+        dE: Math.round(dE * 10) / 10,
+        matchPercent: Spectral.matchScoreFromDeltaE(dE),
+        totalDrops,
+        distinct: entries.length,
+        isSameAsUser: sig === currentSig
+      };
+    }
+
+    const pool = [
+      buildFormatted(best1),
+      buildFormatted(best2),
+      solAll && solAll.primary ? buildFormatted(solAll.primary) : null,
+      solAll && solAll.alternative ? buildFormatted(solAll.alternative) : null,
+      solBasic && solBasic.primary ? buildFormatted(solBasic.primary) : null,
+      solBasic && solBasic.alternative ? buildFormatted(solBasic.alternative) : null
+    ].filter(Boolean);
+
+    // Pick candidate that strictly minimizes pigment bottle count while staying visually accurate!
+    // Priority 1: Fewer bottles than user with high accuracy (dE <= 4.5, match >= 90%)
+    // Priority 2: Fewer bottles with good accuracy (dE <= 8.0, match >= 82%)
+    // Priority 3: Same bottle count but fewer total drops or cleaner alternative
+    function rankCandidate(c) {
+      let penalty = c.dE;
+      // Strong reward for using fewer distinct bottles
+      penalty += c.distinct * 3.2;
+      penalty += c.totalDrops * 0.15;
+      // Penalize identical recipe slightly so we surface a genuine alternative when user already has <=2 bottles
+      if (c.isSameAsUser) penalty += 2.4;
+      // Avoid poor color matches
+      if (c.dE > 6.5) penalty += (c.dE - 6.5) * 3.5;
+      return penalty;
+    }
+
+    // Prefer strictly fewer colors if a strong match exists
+    const fewerColors = pool
+      .filter((c) => c.distinct < currentDistinct && c.dE <= 6.5)
+      .sort((a, b) => rankCandidate(a) - rankCandidate(b));
+
+    let chosen;
+    if (fewerColors.length > 0) {
+      chosen = fewerColors[0];
+    } else {
+      const sorted = pool.slice().sort((a, b) => rankCandidate(a) - rankCandidate(b));
+      chosen = sorted[0];
+    }
+
+    if (!chosen) return null;
+
+    const savedColors = Math.max(0, currentDistinct - chosen.distinct);
+    const savedDrops = Math.max(0, currentRawCount - chosen.totalDrops);
+
+    let badge;
+    let subtitle;
+    if (savedColors > 0) {
+      badge = `Giảm ${savedColors} màu · Khớp ${chosen.matchPercent}%`;
+      subtitle = `Chỉ cần ${chosen.distinct} lọ màu (${chosen.totalDrops} giọt) thay vì ${currentDistinct} lọ (${currentRawCount} giọt) mà vẫn ra sắc tương đương.`;
+    } else if (savedDrops > 0) {
+      badge = `Gọn hơn ${savedDrops} giọt · Khớp ${chosen.matchPercent}%`;
+      subtitle = `Rút gọn xuống còn ${chosen.totalDrops} giọt (${chosen.distinct} màu) giúp dễ canh tỉ lệ và tiết kiệm màu gel.`;
+    } else if (chosen.isSameAsUser) {
+      badge = `Đã tối ưu · ${chosen.distinct} màu`;
+      subtitle = `Công thức bạn chọn hiện đã rất gọn với ${chosen.distinct} màu — không cần giản lược thêm.`;
+    } else {
+      badge = `Gợi ý thay thế · Khớp ${chosen.matchPercent}%`;
+      subtitle = `Một cách phối khác chỉ dùng ${chosen.distinct} màu (${chosen.totalDrops} giọt) cho ra tông màu tương tự.`;
+    }
+
+    return {
+      best: chosen,
+      currentDistinct,
+      currentTotalDrops: currentRawCount,
+      savedColors,
+      savedDrops,
+      badge,
+      subtitle
+    };
+  }
+
   global.ColorLab = global.ColorLab || {};
   global.ColorLab.Solver = {
     mixDrops,
     solveRecipe,
+    optimizeRecipe,
     generateBakerTips,
     simplifyCounts
   };

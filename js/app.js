@@ -24,8 +24,8 @@
   // =========================================================================
   const state = {
     activeTab: 'hex-finder',
-    baseId: 'white',    // 'white' | 'buttercream'
-    finish: 'glossy',   // 'glossy' | 'matte'
+    baseId: 'white',    // 'white' (Kem sữa tươi) | 'buttercream' (Kem bơ)
+    finish: 'matte',    // 'matte' (Kem sữa tươi lì–mờ) | 'glossy' (Kem bơ bóng mịn)
     theme: loadSavedTheme(), // 'light' | 'dark'
 
     // Tab 1: HEX Finder
@@ -44,6 +44,7 @@
     freeNameVariant: 0,
     freeCustomName: null,
     freeHasSwirled: false,
+    freeOptimized: null,
 
     // Tab 3: Color Description & Harmony Studio
     describeQuery: 'Tiramisu',
@@ -258,7 +259,7 @@
     const lines = [
       `🎨 ${name} (${hex})`,
       `✨ Personal Color: ${pc.en} (${pc.vi} — ${pc.traits})`,
-      `🧁 Nền: ${base ? base.name : 'Kem trắng'}`,
+      `🧁 Nền: ${base ? base.name : 'Kem sữa tươi (lì–mờ)'}`,
       `💧 Công thức (${total} giọt):`
     ];
     for (const ing of ingredients) {
@@ -409,7 +410,7 @@
     const baseObj = Pigments.getBaseById(state.baseId);
     hexDish.setBaseHex(baseObj.hex);
     hexDish.setDrops(expandIngredientsToDrops(rec.ingredients), rec.mixedHex, false);
-    $('hexDishHint').textContent = `${rec.totalDrops} giọt màu gel 3D — bấm Khuấy trộn màu để đánh tan thành kem!`;
+    $('hexDishHint').textContent = `${rec.totalDrops} giọt màu gel — bấm Khuấy trộn màu để đánh tan thành kem!`;
 
     // 4. Creative Name, 3D Sphere + 3-Tone Strip + 12-Season Personal Color
     const named = Namer.nameColor(rec.mixedHex, state.hexNameVariant);
@@ -562,9 +563,9 @@
     if (n === 0) {
       $('freeDishHint').textContent = 'Chọn màu thực phẩm ở danh sách bên cạnh để nhỏ lên đĩa sứ';
     } else if (state.freeHasSwirled) {
-      $('freeDishHint').textContent = 'Đã đánh bông thành kem 3D đầy đĩa! Di chuột qua đĩa để xem độ bóng.';
+      $('freeDishHint').textContent = 'Đã đánh bông thành kem đầy đĩa! Di chuột nhẹ trên đĩa để quan sát bề mặt kem.';
     } else {
-      $('freeDishHint').textContent = `Đã nhỏ ${n} giọt gel 3D — bấm Khuấy trộn màu để đánh thành kem!`;
+      $('freeDishHint').textContent = `Đã nhỏ ${n} giọt màu gel — bấm Khuấy trộn màu để đánh thành kem!`;
     }
 
     // 10 Visual 3D Drop Slots
@@ -595,6 +596,8 @@
       $('freeColorVibe').textContent = 'Nhỏ từng chấm màu gel lên đĩa sứ (tối đa 10 giọt) và thử nghiệm tỉ lệ pha màu của riêng bạn.';
       $('freePersonalColor').style.display = 'none';
       $('freeRatioSection').style.display = 'none';
+      $('freeOptimizeBox').style.display = 'none';
+      state.freeOptimized = null;
       $('freeTipsCard').style.display = 'none';
     } else {
       const named = Namer.nameColor(mixedHex, state.freeNameVariant);
@@ -621,12 +624,77 @@
         </div>
       `).join('');
 
+      // Smart Minimal-Color Equivalent Recipe Suggestion
+      renderFreeOptimizeBox(mixedHex);
+
       const tips = Solver.generateBakerTips(mixedHex, ingredients, state.baseId);
       $('freeTipsCard').style.display = 'block';
       renderTipsList($('freeTipsList'), tips);
     }
 
     updatePigmentCatalogCounts();
+  }
+
+  function renderFreeOptimizeBox(mixedHex) {
+    const optBox = $('freeOptimizeBox');
+    if (!optBox || !Solver.optimizeRecipe || state.freeDrops.length === 0) {
+      if (optBox) optBox.style.display = 'none';
+      state.freeOptimized = null;
+      return;
+    }
+
+    const opt = Solver.optimizeRecipe(mixedHex, state.freeDrops, { baseId: state.baseId });
+    state.freeOptimized = opt;
+    if (!opt || !opt.best) {
+      optBox.style.display = 'none';
+      return;
+    }
+
+    const rec = opt.best;
+    optBox.style.display = 'flex';
+    $('freeOptSubtitle').textContent = opt.subtitle;
+
+    const badgeEl = $('freeOptBadge');
+    badgeEl.textContent = opt.badge;
+    badgeEl.className = 'match-badge ' + (rec.matchPercent >= 90 ? 'match-high' : 'match-mid');
+
+    const fgUser = Spectral.isLightColor(mixedHex) ? '#1F1F1F' : '#FFFFFF';
+    const fgOpt = Spectral.isLightColor(rec.mixedHex) ? '#1F1F1F' : '#FFFFFF';
+    $('freeOptCompare').innerHTML = `
+      <div class="free-opt-swatch" style="background:${mixedHex}; color:${fgUser};">
+        <span>Màu bạn tự pha (${opt.currentDistinct} màu)</span>
+        <span>${mixedHex}</span>
+      </div>
+      <div class="free-opt-swatch" style="background:${rec.mixedHex}; color:${fgOpt};">
+        <span>Gợi ý tối ưu (${rec.distinct} màu)</span>
+        <span>${rec.mixedHex}</span>
+      </div>
+    `;
+
+    $('freeOptDotsBanner').innerHTML = rec.ingredients.map((ing, idx) => {
+      const dots = Array.from({ length: ing.drops }, () =>
+        `<span class="gel-dot gel-dot-sm" style="--dot-color:${ing.pigment.hex}" title="${escapeHtml(ing.pigment.name)}"></span>`
+      ).join('');
+      const plus = idx > 0 ? '<span class="formula-plus">+</span>' : '';
+      return `${plus}<div class="formula-dot-group" title="${escapeHtml(ing.pigment.name)}: ${ing.drops} giọt">${dots}</div>`;
+    }).join('');
+
+    $('freeOptRecipeList').innerHTML = rec.ingredients.map((ing) => `
+      <div class="recipe-item" style="padding:7px 10px;">
+        <div class="recipe-item-left">
+          <span class="gel-dot gel-dot-sm" style="--dot-color:${ing.pigment.hex}"></span>
+          <span class="recipe-item-name" style="font-size:12.5px;">${escapeHtml(ing.pigment.name)}</span>
+        </div>
+        <div class="recipe-item-right">
+          <span class="drop-count-pill" style="font-size:11.5px; padding:2px 8px;">${ing.drops} giọt</span>
+          <span class="ratio-pct" style="font-size:11.5px;">${ing.percent}%</span>
+        </div>
+      </div>
+    `).join('');
+
+    const applyBtn = $('btnApplyFreeOpt');
+    applyBtn.disabled = Boolean(rec.isSameAsUser);
+    applyBtn.textContent = rec.isSameAsUser ? 'Đang dùng công thức tối ưu' : 'Áp dụng công thức gọn này';
   }
 
   function renderPigmentFilterChips() {
@@ -1019,9 +1087,18 @@
     document.querySelectorAll('[data-base]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.base === baseId);
     });
+    const base = Pigments.getBaseById(baseId);
+    // Sync realistic cream surface finish: Kem sữa tươi -> matte (lì–mờ), Kem bơ -> glossy (bóng mịn)
+    if (base && base.defaultFinish) {
+      state.finish = base.defaultFinish;
+      document.querySelectorAll('[data-finish]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.finish === state.finish);
+      });
+      if (hexDish) hexDish.setFinish(state.finish);
+      if (freeDish) freeDish.setFinish(state.finish);
+    }
     solveAndRenderHex();
     renderFreeMix(true);
-    const base = Pigments.getBaseById(baseId);
     showToast(`Đã chuyển sang ${base.name}`);
   }
 
@@ -1033,7 +1110,7 @@
     });
     if (hexDish) hexDish.setFinish(finish);
     if (freeDish) freeDish.setFinish(finish);
-    showToast(finish === 'glossy' ? 'Bề mặt 3D: Kem bóng mịn (Swiss / Glaze)' : 'Bề mặt 3D: Kem lì mịn (Buttercream / Fondant)');
+    showToast(finish === 'glossy' ? 'Bề mặt kem: Bóng mịn (Kem bơ)' : 'Bề mặt kem: Lì–mờ (Kem sữa tươi)');
   }
 
   function pickRandomColor() {
@@ -1052,7 +1129,7 @@
       baseHex: Pigments.getBaseById(state.baseId).hex,
       finish: state.finish,
       onMixComplete: () => {
-        $('hexDishHint').textContent = 'Đã đánh bông thành kem 3D đầy đĩa! Di chuột nhẹ trên đĩa để xem độ bóng.';
+        $('hexDishHint').textContent = 'Đã đánh bông thành kem đầy đĩa! Di chuột nhẹ trên đĩa để quan sát bề mặt kem.';
       }
     });
 
@@ -1061,7 +1138,7 @@
       finish: state.finish,
       onMixComplete: () => {
         state.freeHasSwirled = true;
-        $('freeDishHint').textContent = 'Đã đánh bông thành kem 3D đầy đĩa! Bạn có thể lưu màu này hoặc bấm Pha lại.';
+        $('freeDishHint').textContent = 'Đã đánh bông thành kem đầy đĩa! Bạn có thể lưu màu này hoặc bấm Pha lại.';
       },
       onDropClick: (idx) => {
         removeDropAtIndex(idx);
@@ -1196,7 +1273,7 @@
       if (Sound) Sound.playRemovePop();
       hexDish.showDots();
       if (state.hexSolution && state.hexSolution.primary) {
-        $('hexDishHint').textContent = `${state.hexSolution.primary.totalDrops} giọt màu gel 3D — bấm Khuấy trộn màu để đánh tan thành kem!`;
+        $('hexDishHint').textContent = `${state.hexSolution.primary.totalDrops} giọt màu gel — bấm Khuấy trộn màu để đánh tan thành kem!`;
       }
     });
 
@@ -1263,7 +1340,7 @@
     $('btnHexReset').addEventListener('click', () => {
       if (hexDish.isMixed()) {
         hexDish.showDots();
-        showToast('Đã tách lại các chấm màu 3D để pha lại!');
+        showToast('Đã tách lại các giọt màu để pha lại!');
       } else {
         const candidates = Pigments.CAKE_PRESETS.filter((p) => p.hex !== state.targetHex);
         const next = candidates[Math.floor(Math.random() * candidates.length)] || Pigments.CAKE_PRESETS[0];
@@ -1364,6 +1441,28 @@
         baseId: state.baseId,
         ingredients
       });
+    });
+
+    $('btnApplyFreeOpt').addEventListener('click', () => {
+      if (!state.freeOptimized || !state.freeOptimized.best) return;
+      const rec = state.freeOptimized.best;
+      const expanded = [];
+      for (const ing of rec.ingredients) {
+        for (let k = 0; k < ing.drops && expanded.length < MAX_DROPS; k++) {
+          expanded.push(ing.id);
+        }
+      }
+      if (Sound) Sound.playTabClick();
+      state.freeDrops = expanded;
+      state.freeCustomName = null;
+      state.freeHasSwirled = false;
+      renderFreeMix(false);
+      showToast(`Đã áp dụng công thức tối ưu (${rec.distinct} màu · ${rec.totalDrops} giọt)!`);
+    });
+
+    $('btnViewFreeOptInHex').addEventListener('click', () => {
+      if (state.freeDrops.length === 0) return;
+      jumpToHexMix(state.freeMixedHex, $('freeColorNameInput').value.trim());
     });
 
     // Tab 3 Events: Color Description & Harmony Studio

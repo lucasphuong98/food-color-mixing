@@ -8,19 +8,21 @@
   const FROSTING_BASES = [
     {
       id: 'white',
-      name: 'Kem tươi / Fondant trắng',
-      shortName: 'Nền kem trắng',
+      name: 'Kem sữa tươi (lì–mờ)',
+      shortName: 'Kem sữa tươi',
       hex: '#FDFCFA',
       baseWeight: 0, // Pure pigment ratio without yellow cast
-      description: 'Kem Whipping, Topping, Royal Icing hoặc kem bơ đã khử vàng'
+      defaultFinish: 'matte',
+      description: 'Kem sữa tươi (Whipping / Topping) có bề mặt lì–mờ tự nhiên'
     },
     {
       id: 'buttercream',
-      name: 'Kem bơ vàng nhạt',
-      shortName: 'Nền kem bơ',
+      name: 'Kem bơ (bóng mịn)',
+      shortName: 'Kem bơ',
       hex: '#F6E8C3',
       baseWeight: 0.9, // Subtle natural butter undertone in real buttercream mixing
-      description: 'Kem bơ Mỹ / kem bơ Thụy Sĩ có sắc vàng bơ tự nhiên'
+      defaultFinish: 'glossy',
+      description: 'Kem bơ Thụy Sĩ / kem bơ Ý có ánh vàng nhẹ và bề mặt bóng mịn'
     }
   ];
 

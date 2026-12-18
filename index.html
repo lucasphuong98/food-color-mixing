@@ -97,13 +97,13 @@
               </button>
             </div>
 
-            <div class="md-segmented" role="group" aria-label="Chọn nền kem">
-              <button class="md-segmented-btn active" data-base="white" title="Kem Whipping, Fondant, hoặc kem bơ đã khử vàng">
+            <div class="md-segmented" role="group" aria-label="Chọn loại kem nền">
+              <button class="md-segmented-btn active" data-base="white" title="Kem sữa tươi (Whipping / Topping) — bề mặt lì–mờ tự nhiên">
                 <span class="seg-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                 <span class="base-swatch" style="background:#FDFCFA"></span>
-                <span>Kem trắng</span>
+                <span>Kem sữa tươi</span>
               </button>
-              <button class="md-segmented-btn" data-base="buttercream" title="Kem bơ vàng nhạt tự nhiên">
+              <button class="md-segmented-btn" data-base="buttercream" title="Kem bơ (Swiss / Ý / Mỹ) — bề mặt bóng mịn, ánh vàng nhẹ">
                 <span class="seg-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                 <span class="base-swatch" style="background:#F6E8C3"></span>
                 <span>Kem bơ</span>
@@ -123,7 +123,7 @@
             <div class="md-card-elevated dish-stage">
               <div class="card-head" style="width:100%; margin-bottom:10px;">
                 <div style="text-align:left;">
-                  <h2 class="md-title-medium">Đĩa pha màu 3D</h2>
+                  <h2 class="md-title-medium">Đĩa pha màu</h2>
                   <p class="md-body-small">Bấm Khuấy trộn màu để xem hoạt ảnh trộn kem thực tế</p>
                 </div>
                 <span class="match-badge match-high" id="hexMatchBadge">Khớp 98%</span>
@@ -142,21 +142,21 @@
               </div>
 
               <div class="dish-canvas-box">
-                <canvas id="hexDishCanvas" width="288" height="288" aria-label="Đĩa sứ 3D mô phỏng chấm màu thực phẩm và khuấy trộn thực tế"></canvas>
+                <canvas id="hexDishCanvas" width="288" height="288" aria-label="Đĩa sứ mô phỏng giọt màu thực phẩm và khuấy trộn thực tế"></canvas>
               </div>
-              <p class="dish-hint" id="hexDishHint">Các giọt màu gel 3D — bấm Khuấy trộn màu để đánh tan thành kem!</p>
+              <p class="dish-hint" id="hexDishHint">Các giọt màu gel — bấm Khuấy trộn màu để đánh tan thành kem!</p>
 
-              <!-- 3D Surface Finish M3 Segmented Toggle -->
+              <!-- Surface Finish M3 Segmented Toggle (Default: Kem sữa tươi lì–mờ) -->
               <div class="finish-row">
-                <span class="finish-label">Bề mặt 3D:</span>
-                <div class="md-segmented compact" role="group" aria-label="Chọn độ bóng bề mặt kem">
-                  <button class="md-segmented-btn active" data-finish="glossy">
+                <span class="finish-label">Bề mặt kem:</span>
+                <div class="md-segmented compact" role="group" aria-label="Chọn bề mặt kem">
+                  <button class="md-segmented-btn active" data-finish="matte" title="Kem sữa tươi (Whipping / Topping) — bề mặt lì–mờ">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Kem lì–mờ</span>
+                  </button>
+                  <button class="md-segmented-btn" data-finish="glossy" title="Kem bơ (Swiss / Ý) — bề mặt bóng mịn">
                     <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                     <span>Bóng mịn</span>
-                  </button>
-                  <button class="md-segmented-btn" data-finish="matte">
-                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-                    <span>Kem lì</span>
                   </button>
                 </div>
               </div>
@@ -175,7 +175,7 @@
               <!-- Creative Name + 3D Sphere + Light/Mid/Shadow Preview -->
               <div class="color-identity">
                 <div class="color-id-top">
-                  <div class="swatch-3d-sphere" id="hexResultSwatch" title="Hình cầu 3D mô phỏng sáng - thân màu - vùng tối"></div>
+                  <div class="swatch-3d-sphere" id="hexResultSwatch" title="Mô phỏng ánh sáng - thân màu - vùng tối"></div>
                   <div class="color-name-wrap">
                     <div class="color-name-row">
                       <input type="text" class="color-name-input" id="hexColorNameInput" value="Hồng Đất Vintage" aria-label="Tên màu vừa pha" />
@@ -314,28 +314,28 @@
             <div class="md-card-elevated dish-stage">
               <div class="card-head" style="width:100%; margin-bottom:6px;">
                 <div style="text-align:left;">
-                  <h2 class="md-title-medium">Khay pha tự do 3D</h2>
+                  <h2 class="md-title-medium">Khay pha tự do</h2>
                   <p class="md-body-small">Chọn tối đa 10 giọt — chạm nhiều lần để tăng tỉ lệ</p>
                 </div>
                 <span class="slots-counter" id="freeDropCounter">0 / 10 giọt</span>
               </div>
 
               <div class="dish-canvas-box">
-                <canvas id="freeDishCanvas" width="288" height="288" aria-label="Đĩa sứ 3D tự pha màu thực phẩm"></canvas>
+                <canvas id="freeDishCanvas" width="288" height="288" aria-label="Đĩa sứ tự pha màu thực phẩm"></canvas>
               </div>
               <p class="dish-hint" id="freeDishHint">Chọn màu thực phẩm ở danh sách bên cạnh để nhỏ lên đĩa sứ</p>
 
-              <!-- 3D Surface Finish M3 Segmented Toggle -->
+              <!-- Surface Finish M3 Segmented Toggle (Default: Kem sữa tươi lì–mờ) -->
               <div class="finish-row">
-                <span class="finish-label">Bề mặt 3D:</span>
-                <div class="md-segmented compact" role="group" aria-label="Chọn độ bóng bề mặt kem">
-                  <button class="md-segmented-btn active" data-finish="glossy">
+                <span class="finish-label">Bề mặt kem:</span>
+                <div class="md-segmented compact" role="group" aria-label="Chọn bề mặt kem">
+                  <button class="md-segmented-btn active" data-finish="matte" title="Kem sữa tươi (Whipping / Topping) — bề mặt lì–mờ">
+                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    <span>Kem lì–mờ</span>
+                  </button>
+                  <button class="md-segmented-btn" data-finish="glossy" title="Kem bơ (Swiss / Ý) — bề mặt bóng mịn">
                     <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                     <span>Bóng mịn</span>
-                  </button>
-                  <button class="md-segmented-btn" data-finish="matte">
-                    <span class="seg-check"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-                    <span>Kem lì</span>
                   </button>
                 </div>
               </div>
@@ -399,6 +399,24 @@
               <div id="freeRatioSection" style="width:100%; margin-top:14px; text-align:left; display:none;">
                 <div class="ratio-bar" id="freeRatioBar"></div>
                 <div class="recipe-list" id="freeRecipeList" style="margin-top:10px;"></div>
+              </div>
+
+              <!-- Smart Minimal-Color Equivalent Recipe Suggestion -->
+              <div id="freeOptimizeBox" class="free-optimize-box" style="display:none;">
+                <div class="free-opt-head">
+                  <div style="min-width:0;">
+                    <h3 class="free-opt-title">Gợi ý pha tối ưu ít màu hơn</h3>
+                    <p class="free-opt-sub" id="freeOptSubtitle"></p>
+                  </div>
+                  <span class="match-badge match-high" id="freeOptBadge"></span>
+                </div>
+                <div class="free-opt-compare" id="freeOptCompare"></div>
+                <div class="formula-dots-banner free-opt-dots" id="freeOptDotsBanner"></div>
+                <div class="recipe-list" id="freeOptRecipeList"></div>
+                <div class="free-opt-actions">
+                  <button type="button" class="md-btn md-btn-tonal md-btn-sm" id="btnApplyFreeOpt">Áp dụng công thức gọn này</button>
+                  <button type="button" class="md-btn md-btn-text md-btn-sm" id="btnViewFreeOptInHex">Mở ở Gợi ý HEX →</button>
+                </div>
               </div>
             </div>
 
